@@ -1,0 +1,693 @@
+/*
+ * Панель агента, панель звука и окно подключения к API.
+ *
+ * Все цвета, отступы, радиусы, тени, размеры шрифтов и тайминги берутся
+ * только из renderer/tokens.css. Своих значений в этом файле нет.
+ */
+
+.page {
+  /* The panel follows the window: on a wide screen the console takes the free
+     space instead of leaving empty margins on both sides. */
+  max-width: none;
+  width: 100%;
+}
+
+/* On a wide window the sound panel goes to the top and the dialogue takes the
+   full width underneath; on a narrow one everything stacks. */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    "cat  audio"
+    "dialog dialog";
+  gap: var(--s-4);
+  align-items: start;
+}
+
+.column-left { grid-area: cat; display: flex; flex-direction: column; gap: var(--s-3); min-width: 0; }
+#audio-panel { grid-area: audio; }
+#agent-panel { grid-area: dialog; min-height: 0; }
+
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "cat"
+      "audio"
+      "dialog";
+  }
+}
+
+/* The mascot column is narrow — let the command bar wrap instead of clipping. */
+.cmdbar { flex-wrap: wrap; }
+.cmdbar input { flex: 1 1 140px; }
+
+.console {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+/* --- карточки ---------------------------------------------------------- */
+
+.card {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  box-shadow: var(--sh-1);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+/* Заголовок секции: 14 / 600 / 1.25 */
+.card-head h2 {
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+}
+
+/* Статус-пилюля: цвет меняется плавно, --t-base */
+.pill {
+  font-size: var(--fs-11);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  color: var(--fg-2);
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  padding: var(--s-1) var(--s-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--t-base) var(--ease-out),
+    border-color var(--t-base) var(--ease-out),
+    color var(--t-base) var(--ease-out);
+}
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+.card-foot .hint {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-2);
+  font-size: var(--fs-12);
+}
+
+/* --- строки внутри карточки (панель звука) ------------------------------ */
+
+.card .row-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--fs-13);
+}
+
+.card .row-item > span:first-child { flex: 0 0 auto; }
+.card .row-item button { flex: 0 0 auto; }
+.card .row-item .meter { flex: 0 1 140px; min-width: 60px; }
+
+/* --- кнопка записи ------------------------------------------------------- */
+
+.record-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+
+.record-btn {
+  position: relative;
+  flex: 0 0 auto;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  background: var(--bg-1);
+  color: var(--fg-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  cursor: pointer;
+  padding: 0;
+  transition: border-color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+
+.record-btn:hover { border-color: var(--err); color: var(--fg-1); }
+
+.record-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--rec);
+  transition:
+    background-color var(--t-base) var(--ease-out),
+    border-radius var(--t-base) var(--ease-out),
+    transform var(--t-base) var(--ease-out);
+}
+
+.record-label {
+  font-size: var(--fs-11);
+  line-height: var(--lh-tight);
+  letter-spacing: 0.02em;
+  max-width: 52px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.record-btn[aria-pressed='true'] {
+  background: var(--rec);
+  border-color: transparent;
+  color: var(--fg-on-accent);
+}
+
+.record-btn[aria-pressed='true'] .record-dot {
+  transform: scale(0.8);
+  border-radius: var(--r-xs);
+  background: var(--fg-on-accent);
+}
+
+/* Пульс кольца: только opacity и transform. */
+.record-btn[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--rec);
+  opacity: 0.6;
+  pointer-events: none;
+  animation: record-ring 1.4s var(--ease-out) infinite;
+}
+
+@keyframes record-ring {
+  from { opacity: 0.6; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.3); }
+}
+
+.record-meters { display: flex; flex-direction: column; gap: var(--s-2); flex: 1; min-width: 0; }
+
+.meter-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--fs-12);
+  color: var(--fg-2);
+}
+
+.meter-row .meter-name { flex: 0 0 auto; }
+.meter-row .meter { flex: 1 1 auto; min-width: 40px; }
+.meter-row button { flex: 0 0 auto; height: 28px; padding: 0 var(--s-2); font-size: var(--fs-11); }
+.meter-row button[data-on='false'] { color: var(--fg-3); }
+
+/* --- переключатели в настройках кота ------------------------------------ */
+
+.anim-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-0) var(--s-3);
+}
+
+.anim-grid .row-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-1) 0;
+  font-size: var(--fs-13);
+}
+
+.anim-grid .row-item button {
+  height: 24px;
+  min-width: 52px;
+  padding: 0 var(--s-2);
+  font-size: var(--fs-11);
+}
+
+.anim-grid .row-item button[data-on='false'] { color: var(--fg-3); }
+
+/* --- переписка агента ---------------------------------------------------- */
+
+.agent-messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  max-height: 46vh;
+  min-height: 120px;
+  overflow: auto;
+  padding: var(--s-1);
+}
+
+/* Пустое состояние: одна строка --fg-2 и рамка, чтобы экран не пустовал. */
+.agent-empty {
+  margin: 0;
+  padding: var(--s-4);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-md);
+  color: var(--fg-2);
+  font-size: var(--fs-13);
+  line-height: var(--lh-ui);
+}
+
+.agent-msg {
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md);
+  font-size: var(--fs-13);
+  line-height: var(--lh-ui);
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  animation: msg-in var(--t-base) var(--ease-out) both;
+}
+
+@keyframes msg-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Ответ агента: без пузыря, 14 / 1.55, ширина не больше 68ch. */
+.agent-msg.role-assistant {
+  background: transparent;
+  border-color: transparent;
+  padding: var(--s-1) 0;
+  font-size: var(--fs-14);
+  line-height: var(--lh-text);
+  max-width: 68ch;
+}
+
+/* Сообщение пользователя: справа, фон --bg-3, угол --r-xs справа снизу. */
+.agent-msg.role-user {
+  align-self: flex-end;
+  max-width: 68ch;
+  background: var(--bg-3);
+  border-color: transparent;
+  border-radius: var(--r-lg);
+  border-bottom-right-radius: var(--r-xs);
+  color: var(--fg-1);
+}
+
+/* Ошибка: инлайн-баннер. */
+.agent-msg.role-error {
+  background: var(--err-soft);
+  border-color: var(--err);
+  color: var(--err);
+}
+
+/* Вызов инструмента: карточка, аргументы моноширинным. */
+.agent-msg.role-tool {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  line-height: var(--lh-mono);
+  color: var(--fg-2);
+  background: var(--bg-2);
+}
+
+.agent-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+}
+
+.agent-tools[hidden] { display: none; }
+
+.tool-chip {
+  font-size: var(--fs-11);
+  padding: var(--s-0) var(--s-2);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--bg-1);
+  color: var(--fg-2);
+}
+
+.tool-chip[data-state='ok'] { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+.tool-chip[data-state='error'] { color: var(--err); border-color: var(--err); }
+
+.agent-input { display: flex; gap: var(--s-2); align-items: center; }
+
+.agent-input input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--fg-1);
+  font: inherit;
+  font-size: var(--fs-13);
+}
+
+.agent-input input::placeholder { color: var(--fg-3); }
+.agent-input button[disabled] { opacity: 0.4; cursor: not-allowed; }
+
+/* --- звук ---------------------------------------------------------------- */
+
+.meter {
+  flex: 1;
+  height: 4px;
+  min-width: 40px;
+  border-radius: var(--r-pill);
+  background: var(--bg-3);
+  overflow: hidden;
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--ok);
+  transition: width var(--t-fast) linear;
+}
+
+.meter[data-level='warn'] i { background: var(--warn); }
+.meter[data-level='err'] i { background: var(--err); }
+
+.transcripts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  max-height: 30vh;
+  overflow: auto;
+}
+
+.transcript {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: var(--s-2) var(--s-3);
+  background: var(--bg-1);
+}
+
+.transcript-head {
+  font-size: var(--fs-12);
+  line-height: var(--lh-ui);
+  color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: var(--s-0);
+}
+
+/* Транскрипт с таймкодами: моноширинный */
+.transcript-text {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  line-height: var(--lh-mono);
+  color: var(--fg-1);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.transcript-send {
+  margin-top: var(--s-1);
+  font-size: var(--fs-11);
+  height: 28px;
+  padding: 0 var(--s-2);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg-2);
+  cursor: pointer;
+}
+
+.transcript-actions { display: flex; gap: var(--s-1); }
+
+.transcript-send:hover { color: var(--accent); border-color: var(--accent); }
+
+/* --- окно подключения ---------------------------------------------------- */
+
+.modal.wide { width: min(620px, 100%); }
+
+.modal .row-item input[type='text'],
+.modal .row-item input[type='password'],
+.modal .row-item select,
+.modal .row-item textarea {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 var(--s-2);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--fg-1);
+  font: inherit;
+  font-size: var(--fs-13);
+}
+
+.modal .row-item textarea {
+  height: auto;
+  padding: var(--s-2);
+  resize: vertical;
+  line-height: var(--lh-ui);
+}
+
+.modal .row-item input[type='number'] { width: 90px; flex: 0 0 auto; }
+
+.modal .foot .hint { margin-right: auto; color: var(--fg-2); font-size: var(--fs-12); }
+
+/* --- компактное окно кота ------------------------------------------------ */
+
+body.compact .workspace { display: flex; flex-direction: column; flex: 1; min-height: 0; align-items: stretch; }
+body.compact .column-left { flex: 1; min-height: 0; }
+body.compact #audio-panel,
+body.compact #agent-panel { display: none; }
+body.compact .poses { display: none; }
+body.compact .composer { padding: var(--s-1) var(--s-2); gap: var(--s-1); }
+body.compact .composer input { min-width: 40px; }
+body.compact .composer #send { min-width: 66px; padding: 0 var(--s-2); font-size: var(--fs-12); }
+
+/* The mascot window is narrow (220–320 px). Five controls in one row do not
+   fit — the send button used to hang outside the window. The text field takes
+   the first row, the buttons share the second one. */
+body.compact .composer-pet { flex-wrap: wrap; }
+body.compact .composer-pet input { flex: 1 1 100%; min-width: 0; order: -1; }
+body.compact .composer-pet button { flex: 0 0 auto; }
+body.compact .composer-pet #send-pet { min-width: 34px; padding: 0 var(--s-2); }
+
+/* The handle is the way back to the panel from the desktop. */
+.handle {
+  position: absolute;
+  top: var(--s-1);
+  left: var(--s-1);
+  z-index: 4;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--fg-2);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+.handle:hover { color: var(--accent); border-color: var(--accent); }
+.handle svg { width: 14px; height: 14px; }
+body:not(.compact) .handle { display: none; }
+
+/* Шестерёнка настроек в окне кота: копия ручки панели, но в правом углу.
+   В окне кота шапки нет, и без неё настройки были бы недоступны (R8). */
+.handle.petgear { left: auto; right: var(--s-1); }
+
+/* Крестик рядом с шестерёнкой: закрыть мини-окно кота можно без похода
+   в панель агента или в трей. Виден только в компактном окне. */
+.handle.petclose {
+  left: auto;
+  right: calc(var(--s-1) + 28px + var(--s-2));
+  color: var(--fg-2);
+}
+
+.handle.petclose:hover {
+  color: var(--err);
+  border-color: var(--err);
+}
+
+/* В окне кота облачко начинается под угловыми кнопками, иначе они
+   закрывают первые буквы реплики («отово» вместо «Готово»). */
+body.compact .bubble { top: calc(var(--s-1) + 28px + var(--s-2)); }
+
+/* --- композер ------------------------------------------------------------ */
+
+/* The row must never push the send button out of the panel: the field shrinks
+   first and, if that is not enough, the row wraps. */
+.composer { flex-wrap: wrap; row-gap: var(--s-2); }
+.composer input { flex: 1 1 120px; min-width: 0; }
+.composer #send { flex: 0 0 auto; min-width: 92px; }
+
+.composer #send[data-running='true'] {
+  background: var(--err);
+  color: var(--fg-on-accent);
+  border-color: transparent;
+}
+
+#record-toggle[data-running='true'] {
+  background: var(--rec);
+  color: var(--fg-on-accent);
+  border-color: transparent;
+}
+
+/* The composer under the dialog belongs to the panel; the one by the cat is
+   only for the small mascot window on the desktop. */
+body:not(.compact) .composer-pet { display: none; }
+body.compact .composer-dialog { display: none; }
+
+.hidden-controls { display: none; }
+
+/* --- список сессий ------------------------------------------------------- */
+
+.agent-layout {
+  display: grid;
+  grid-template-columns: minmax(130px, 165px) 1fr;
+  gap: var(--s-3);
+  min-height: 0;
+}
+
+.agent-sessions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+  border-right: 1px solid var(--line);
+  padding-right: var(--s-3);
+}
+
+/* Оверлайн: метка группы */
+.agent-sessions-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--fs-11);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+
+.agent-sessions-head button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  line-height: 1;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-14);
+}
+
+.agent-sessions-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  overflow: auto;
+  max-height: 46vh;
+}
+
+.session-item {
+  display: flex;
+  flex-direction: column;
+  /* Without this the items are squeezed when the list overflows, and the title
+     disappears: `overflow: hidden` on it zeroes its automatic minimum height.
+     The global button rule sets a fixed height, which would also squeeze the
+     second line out of the box — so the height is reset here. */
+  flex: 0 0 auto;
+  height: auto;
+  gap: var(--s-0);
+  text-align: left;
+  padding: var(--s-2);
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fg-2);
+  cursor: pointer;
+  min-width: 0;
+  position: relative;
+  padding-right: 26px;
+}
+
+.session-item:hover { background: var(--bg-3); color: var(--fg-1); }
+
+.session-item[data-current='true'] {
+  background: var(--bg-4);
+  color: var(--fg-1);
+  border-color: transparent;
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.session-delete {
+  position: absolute;
+  top: var(--s-1);
+  right: var(--s-1);
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  line-height: 1;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--fg-3);
+  cursor: pointer;
+  opacity: 0.4;
+}
+
+.session-item:hover .session-delete,
+.session-delete:focus-visible { opacity: 1; }
+.session-delete:hover { color: var(--err); }
+
+.session-title {
+  flex: 0 0 auto;
+  min-height: 16px;
+  font-size: var(--fs-13);
+  line-height: var(--lh-ui);
+  color: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-meta {
+  flex: 0 0 auto;
+  font-size: var(--fs-12);
+  line-height: var(--lh-ui);
+  color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- узкие панели -------------------------------------------------------- */
+
+@media (max-width: 860px) {
+  .workspace { grid-template-columns: 1fr; }
+  .agent-layout { grid-template-columns: 1fr; }
+  .agent-sessions { border-right: none; border-bottom: 1px solid var(--line); padding: 0 0 var(--s-2); }
+  .agent-sessions-list { max-height: 120px; }
+}
+
+/* --- доступность --------------------------------------------------------- */
+
+/* Уменьшенное движение гасит интерфейс. Анимация кота (правила .sprite-stack)
+   при этом не трогается — котик остаётся живым. */
+@media (prefers-reduced-motion: reduce) {
+  .agent-msg { animation: none; }
+  .record-btn[aria-pressed='true']::after { animation: none; }
+}

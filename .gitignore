@@ -1,0 +1,42 @@
+node_modules/
+dist/
+out/
+*.log
+.DS_Store
+docs-screenshot.png
+
+# Песочницы субагентов и профили проверок
+.sandboxes/
+.smoke-workspace/
+
+# Собранная программа в корне: её собирает npm run dist
+/Пиксельный кот.exe
+
+# Разовые снимки экрана и пробы при проверке
+docs/w1-*.png
+docs/w2-*.png
+docs/w3-*.png
+docs/w4-*.png
+docs/check-*.png
+docs/final*.png
+docs/moved-*.png
+docs/portable-*.png
+docs/contact-*.png
+docs/probe-*.png
+docs/cmp/
+docs/*-prompt.md
+docs/*-report.md
+
+# Снимок, который оставил vibe в корне проекта
+/docsvibe-*.png
+
+# Рабочие файлы проверок и архив ассетов
+.qa/
+renderer/assets.zip
+redesign-drafts/
+
+# Личные настройки и секреты не коммитить
+.env
+.env.*
+settings.json
+*.local.json

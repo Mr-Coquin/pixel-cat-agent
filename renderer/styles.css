@@ -1,0 +1,772 @@
+/*
+ * Оформление маскота и окна приложения.
+ *
+ * Цвета, отступы, радиусы, тени, размеры шрифтов и тайминги берутся только
+ * из renderer/tokens.css — своих значений в этом файле нет.
+ */
+
+/* --- база --------------------------------------------------------------- */
+
+* { box-sizing: border-box; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+body {
+  margin: 0;
+  padding: var(--s-5);
+  background: var(--bg-0);
+  color: var(--fg-1);
+  font-family: var(--font-ui);
+  font-size: var(--fs-13);
+  line-height: var(--lh-ui);
+  min-height: 100vh;
+}
+
+.page {
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+/* Заголовок экрана: 20 / 600 / 1.25 */
+h1 {
+  margin: 0;
+  font-size: var(--fs-20);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  letter-spacing: -0.01em;
+}
+
+/* Подпись: 12 / 400 / 1.4 */
+.sub {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: var(--fs-12);
+  line-height: var(--lh-ui);
+}
+
+/* --- сцена с котом ------------------------------------------------------ */
+
+.stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 78%, var(--bg-2) 0 34%, transparent 35%),
+    var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  height: 320px;
+  overflow: hidden;
+}
+
+.stage::after {
+  display: none; /* линия пола спорила с бейджем и не совпадала с лапами кота */
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: var(--s-6);
+  height: 1px;
+  background: var(--line);
+}
+
+.track {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  will-change: transform;
+}
+
+/* Стек спрайта: кадр <img> и оверлей зрачков лежат в одной коробке, поэтому
+   анимация позы двигает их одним transform'ом и зрачки не «плавают»
+   относительно глаз. */
+.sprite-stack {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  transform-origin: 50% 92%;
+}
+
+.sprite {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+/* Зрачки поверх кадра: backing store — координаты холста 320×320, CSS
+   растягивает его до размера стека. Ближайший сосед — без мыла. */
+.sprite-eyes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* Слой кроссфейда: старый кадр гаснет поверх нового. */
+.sprite-ghost {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  image-rendering: pixelated;
+}
+
+/* Превью студии рисуют те же спрайты: без сглаживания пиксель-арт не мылится. */
+.preview-sprite,
+.preview img,
+.preview canvas {
+  image-rendering: pixelated;
+}
+
+/* Позы кота. Анимация самого кота живёт в обход prefers-reduced-motion. */
+.pose-idle .sprite-stack { animation: bob 2.6s var(--ease-in-out) infinite; }
+.pose-work .sprite-stack { animation: type 0.45s var(--ease-in-out) infinite; }
+.pose-waiting .sprite-stack { animation: pulse 1.8s var(--ease-in-out) infinite; }
+.pose-failed .sprite-stack { animation: shake 0.55s var(--ease-in-out) infinite; filter: saturate(0.82); }
+.pose-review .sprite-stack { animation: lean 3.2s var(--ease-in-out) infinite; }
+.pose-wave .sprite-stack { animation: wave 0.9s var(--ease-in-out) infinite; }
+.pose-jump .sprite-stack, .pose-celebrate .sprite-stack { animation: hop 0.72s cubic-bezier(0.3, 0.8, 0.4, 1) infinite; }
+.pose-coffee .sprite-stack { animation: sip 2.4s var(--ease-in-out) infinite; }
+.pose-phone .sprite-stack { animation: sway 2.8s var(--ease-in-out) infinite; }
+.pose-chips .sprite-stack { animation: munch 0.6s var(--ease-in-out) infinite; }
+.pose-ramen .sprite-stack { animation: slurp 1.1s var(--ease-in-out) infinite; }
+.pose-sleep .sprite-stack { animation: breathe 3.4s var(--ease-in-out) infinite; }
+.pose-window .sprite-stack { animation: reach 1.4s var(--ease-in-out) infinite; }
+.pose-yarn .sprite-stack { animation: play 1.2s var(--ease-in-out) infinite; }
+
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes type { 0%, 100% { transform: translateX(-1px); } 50% { transform: translateX(1px); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+@keyframes shake { 0%, 100% { transform: translateX(0) rotate(0deg); } 25% { transform: translateX(-2px) rotate(-0.8deg); } 75% { transform: translateX(2px) rotate(0.8deg); } }
+@keyframes lean { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(2px) scale(1.03); } }
+@keyframes wave { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes hop { 0%, 100% { transform: translateY(0) scaleY(1); } 40% { transform: translateY(-26px) scaleY(1.04); } 70% { transform: translateY(0) scaleY(0.94); } }
+@keyframes sip { 0%, 100% { transform: rotate(-1.5deg) translateY(0); } 50% { transform: rotate(1.5deg) translateY(-2px); } }
+@keyframes sway { 0%, 100% { transform: translateX(-2px) rotate(-1deg); } 50% { transform: translateX(2px) rotate(1deg); } }
+@keyframes munch { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035) translateY(-2px); } }
+@keyframes slurp { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-4px) rotate(1deg); } 60% { transform: translateY(0) rotate(0deg); } }
+@keyframes breathe { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(1px) scaleY(1.02); } }
+@keyframes reach { 0%, 100% { transform: translateX(0) rotate(0deg); } 50% { transform: translateX(-3px) rotate(-1.5deg); } }
+@keyframes play { 0%, 100% { transform: rotate(-2.5deg) translateY(0); } 50% { transform: rotate(2.5deg) translateY(-4px); } }
+
+/* --- облачко реплики ---------------------------------------------------- */
+
+.bubble {
+  position: absolute;
+  top: var(--s-3);
+  left: var(--s-3);
+  right: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  font-size: var(--fs-13);
+  line-height: var(--lh-ui);
+  color: var(--fg-1);
+  box-shadow: var(--sh-2);
+}
+
+.bubble[hidden] { display: none; }
+
+/* --- статус под котом ---------------------------------------------------- */
+
+.badge {
+  position: absolute;
+  left: var(--s-3);
+  bottom: var(--s-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-1) var(--s-2);
+  border-radius: var(--r-pill);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  font-size: var(--fs-12);
+  color: var(--fg-2);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+.badge[data-tone='warning'] .dot { background: var(--warn); }
+.badge[data-tone='danger'] .dot { background: var(--err); }
+.badge[data-tone='accent'] .dot { background: var(--accent); }
+
+/* --- кнопки и поля ------------------------------------------------------- */
+
+.poses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.poses[hidden] { display: none; }
+
+button {
+  height: 32px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--fg-1);
+  font: inherit;
+  font-size: var(--fs-13);
+  line-height: var(--lh-ui);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+}
+
+button:hover { background: var(--bg-3); border-color: var(--line-strong); }
+button:active { background: var(--bg-4); transform: translateY(1px); }
+
+button:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+button[disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--fg-on-accent);
+  border-color: transparent;
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--fg-on-accent);
+  border-color: transparent;
+}
+
+button.primary:hover { background: var(--accent-hover); }
+button.primary:active { background: var(--accent-press); }
+
+button.icon {
+  width: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+button.icon svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.5;
+}
+
+button.recording {
+  background: var(--rec);
+  color: var(--fg-on-accent);
+  border-color: transparent;
+}
+
+input:not([type='range']):not([type='checkbox']):not([type='radio']),
+select,
+textarea {
+  height: 32px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--fg-1);
+  font: inherit;
+  font-size: var(--fs-13);
+  line-height: var(--lh-ui);
+  transition: border-color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+}
+
+textarea {
+  height: auto;
+  padding: var(--s-2) var(--s-3);
+  line-height: var(--lh-ui);
+  resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder { color: var(--fg-3); }
+
+/* Нативные переключатели и ползунки — в акцентном цвете темы. */
+input[type='range'],
+input[type='checkbox'],
+input[type='radio'] { accent-color: var(--accent); }
+
+input:hover,
+select:hover,
+textarea:hover { border-color: var(--line-strong); }
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  background: var(--bg-1);
+  color: var(--fg-3);
+  cursor: not-allowed;
+}
+
+/* --- строка состояния ---------------------------------------------------- */
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  /* One fixed line: a longer status text must not push the layout around. */
+  height: 16px;
+  overflow: hidden;
+}
+
+.status {
+  color: var(--fg-2);
+  font-size: var(--fs-12);
+  line-height: var(--lh-ui);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.keys {
+  color: var(--fg-3);
+  font-size: var(--fs-12);
+  line-height: var(--lh-ui);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* --- строка команд ------------------------------------------------------- */
+
+.cmdbar {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+}
+
+.cmdbar input {
+  flex: 1;
+  height: 32px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--fg-1);
+  font: inherit;
+  font-size: var(--fs-13);
+  min-width: 0;
+}
+
+.cmdbar input::placeholder { color: var(--fg-3); }
+
+/* --- списки: диалоги и чаты ---------------------------------------------- */
+
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  max-height: 220px;
+  overflow: auto;
+  padding: var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-1);
+}
+
+.log[hidden] { display: none; }
+
+.log .row-item { font-size: var(--fs-12); line-height: var(--lh-ui); }
+.log .who { color: var(--fg-3); margin-right: var(--s-1); }
+.log .user { color: var(--fg-1); }
+.log .pet { color: var(--accent); }
+.log .system { color: var(--fg-2); }
+
+.chats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  max-height: 200px;
+  overflow: auto;
+  padding: var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-1);
+}
+
+.chats[hidden] { display: none; }
+
+.chats .item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-13);
+}
+
+.chats .item .txt {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-1);
+}
+
+.chats .item button { height: 28px; padding: 0 var(--s-2); }
+
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  padding: 0 var(--s-1);
+}
+
+.files[hidden] { display: none; }
+
+.files .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  max-width: 220px;
+  padding: var(--s-1) var(--s-2);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  font-size: var(--fs-12);
+  color: var(--fg-1);
+}
+
+.files .chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.files .chip button {
+  height: 18px;
+  width: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fg-3);
+  font-size: var(--fs-14);
+  line-height: 1;
+}
+
+.files .chip button:hover { color: var(--fg-1); background: var(--bg-3); }
+
+body.dropping .stage {
+  outline: 2px dashed var(--accent);
+  outline-offset: -6px;
+}
+
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+}
+
+.quick[hidden] { display: none; }
+
+.quick button {
+  height: 28px;
+  padding: 0 var(--s-2);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--fg-2);
+  font: inherit;
+  font-size: var(--fs-12);
+  cursor: pointer;
+}
+
+.quick button:hover { background: var(--bg-3); color: var(--fg-1); }
+
+/* --- модальные окна ------------------------------------------------------ */
+
+.modal-back {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: color-mix(in srgb, var(--bg-0) 72%, transparent);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s-5);
+}
+
+.modal-back[hidden] { display: none; }
+
+.modal {
+  width: min(420px, 100%);
+  max-height: 84vh;
+  overflow: auto;
+  padding: var(--s-4);
+  background: var(--bg-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-3);
+  animation: modal-in var(--t-base) var(--ease-out) both;
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.modal h2 {
+  margin: 0 0 var(--s-1);
+  font-size: var(--fs-20);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  letter-spacing: -0.01em;
+}
+
+.modal .hint {
+  margin: 0 0 var(--s-2);
+  color: var(--fg-2);
+  font-size: var(--fs-12);
+  line-height: var(--lh-ui);
+}
+
+.modal .group-title {
+  margin: var(--s-4) 0 var(--s-1);
+  font-size: var(--fs-11);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+
+.modal .row-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-1) 0;
+  font-size: var(--fs-13);
+}
+
+/* В окне подключения подписи стоят в одной колонке: поля начинаются с одной
+   вертикали, а не там, где закончилась подпись. */
+.modal.wide .row-item {
+  display: grid;
+  grid-template-columns: minmax(150px, 34%) minmax(0, 1fr) auto;
+  justify-content: stretch;
+}
+.modal.wide .row-item > span:first-child { color: var(--fg-2); }
+.modal.wide .row-item > button,
+.modal.wide .row-item > input[type='number'] { justify-self: end; }
+.modal.wide .row-item > input[type='number'] { width: 120px; }
+
+.modal input[type='range'] { width: 150px; }
+
+/* Пикеры в настройках: размер кота (S–XL) и позы. */
+.modal .size-picker {
+  display: inline-flex;
+  gap: var(--s-1);
+}
+
+.modal .size-picker button {
+  min-width: var(--s-8);
+  padding: 0 var(--s-2);
+}
+
+.modal .pose-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  padding: var(--s-1) 0;
+}
+
+.modal .foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+
+/* Настройки длинные, а окно кота на рабочем столе — компактное. Кнопка
+   «Закрыть» должна быть видна сразу, без прокрутки на 1000 px вниз. */
+.modal .foot {
+  position: sticky;
+  bottom: calc(var(--s-4) * -1);
+  z-index: 2;
+  margin: var(--s-4) calc(var(--s-4) * -1) calc(var(--s-4) * -1);
+  padding: var(--s-2) var(--s-4);
+  border-top: 1px solid var(--line);
+  background: var(--bg-2);
+}
+
+/* --- ручка перетаскивания ------------------------------------------------ */
+
+.grip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--s-6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-app-region: drag;
+  cursor: grab;
+}
+
+.grip::before {
+  content: '';
+  width: 54px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fg-2);
+  opacity: 0.65;
+}
+
+.grip:hover::before { opacity: 1; }
+body.compact .grip::before { width: 76px; opacity: 0.8; }
+
+/* The grip only makes sense for the detached window. */
+body:not(.compact) .grip { display: none; }
+
+/* Drag mode: the whole pet area becomes a native window drag handle. */
+body.dragmode .stage { -webkit-app-region: drag; }
+
+body.dragmode .bubble,
+body.dragmode .badge,
+body.dragmode .grip { -webkit-app-region: no-drag; }
+
+/* --- отдельное окно кота ------------------------------------------------- */
+
+/* Popped-out mode: the page becomes a bare floating pet that still takes commands. */
+body.compact {
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+body.compact .page { max-width: none; height: 100vh; gap: 0; }
+body.compact main { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+
+body.compact header,
+body.compact .controls,
+body.compact .row { display: none; }
+
+body.compact .stage { flex: 1; min-height: 0; height: auto; border: none; border-radius: 0; background: transparent; }
+
+/* The whole pet area is a native Electron drag region: grab the cat and the
+   window follows. The bubble and the badge stay clickable. */
+body.compact .stage { -webkit-app-region: drag; }
+
+body.compact .bubble,
+body.compact .badge { -webkit-app-region: no-drag; }
+
+body.compact .stage::after { display: none; }
+body.compact .track { width: 100%; height: 100%; }
+body.compact .sprite-stack { width: 200px; height: 200px; }
+body.compact .cmdbar { padding: var(--s-1) var(--s-2); }
+body.compact .quick { padding: var(--s-0) var(--s-2); }
+body.compact #ask, body.compact #send { display: none; }
+body.compact #logtoggle, body.compact #chatstoggle, body.compact #through { display: none; }
+body.compact .cmdbar input { flex: 1; min-width: 70px; }
+body.compact .badge { background: var(--bg-2); }
+
+/* --- анимации кота: выключаются по отдельности в настройках -------------- */
+
+/* Every animation can be switched off on its own in the settings.
+   The rule is scoped to the main stage: the previews in the studio must keep
+   moving even when the animation is switched off for the cat itself. */
+body.no-anim-bob .stage.pose-idle .sprite-stack { animation: none; }
+body.no-anim-type .stage.pose-work .sprite-stack { animation: none; }
+body.no-anim-pulse .stage.pose-waiting .sprite-stack { animation: none; }
+body.no-anim-shake .stage.pose-failed .sprite-stack { animation: none; }
+body.no-anim-lean .stage.pose-review .sprite-stack { animation: none; }
+body.no-anim-wave .stage.pose-wave .sprite-stack { animation: none; }
+body.no-anim-hop .stage.pose-jump .sprite-stack,
+body.no-anim-hop .stage.pose-celebrate .sprite-stack { animation: none; }
+body.no-anim-sip .stage.pose-coffee .sprite-stack { animation: none; }
+body.no-anim-sway .stage.pose-phone .sprite-stack { animation: none; }
+body.no-anim-munch .stage.pose-chips .sprite-stack { animation: none; }
+body.no-anim-slurp .stage.pose-ramen .sprite-stack { animation: none; }
+body.no-anim-breathe .stage.pose-sleep .sprite-stack { animation: none; }
+body.no-anim-reach .stage.pose-window .sprite-stack { animation: none; }
+body.no-anim-yarn .stage.pose-yarn .sprite-stack { animation: none; }
+
+/* --- доступность --------------------------------------------------------- */
+
+/* Видимый фокус: кольцо из токена. */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+}
+
+/* Уменьшенное движение гасит интерфейс, но не кота: правила .sprite-stack и
+   анимации поз остаются в силе. Кроссфейд смены позы тоже остаётся: он
+   рисуется переходом по opacity на .sprite-ghost, и без него силуэт
+   «щёлкает» мгновенно. */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.sprite-ghost) { transition-duration: 0ms !important; }
+  .modal { animation: none; }
+}

@@ -1,0 +1,90 @@
+{
+  "name": "pixel-cat-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Пиксельный кот — настольный агент-компаньон с выбором AI-провайдера (MiniMax, OpenAI, NVIDIA NIM или свой OpenAI-совместимый endpoint): окно-компаньон, захват звука и транскрипция",
+  "main": "electron/main.js",
+  "author": "MrCoquin",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mr-Coquin/pixel-cat-agent.git"
+  },
+  "homepage": "https://github.com/Mr-Coquin/pixel-cat-agent#readme",
+  "bugs": "https://github.com/Mr-Coquin/pixel-cat-agent/issues",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "test": "node scripts/selftest.mjs",
+    "test:integration": "node scripts/integration-test.mjs",
+    "test:reliability": "node scripts/reliability-test.mjs",
+    "mock:api": "node scripts/mock-api.mjs 8731",
+    "fetch:electron": "node scripts/fetch-electron.mjs",
+    "postinstall": "node scripts/fetch-electron.mjs",
+    "assets:sheet": "node scripts/contact-sheet.mjs",
+    "assets:poses": "node scripts/pose-sheet.mjs",
+    "assets:report": "node scripts/anim-report.mjs",
+    "assets:check": "node scripts/asset-check.mjs",
+    "dist": "electron-builder --win",
+    "dist:dir": "electron-builder --win --dir"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.1"
+  },
+  "overrides": {
+    "minimatch@^9": "^11.0.26",
+    "minimatch@^10": "^11.0.26",
+    "semver@~7.7": "^7.8.6",
+    "tar": "^8.2.1"
+  },
+  "build": {
+    "appId": "com.mrcoquin.pixelcat",
+    "productName": "Пиксельный кот",
+    "executableName": "pixel-cat",
+    "copyright": "Copyright © MrCoquin",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "renderer/**/*",
+      "!renderer/**/*.{zip,txt}",
+      "package.json"
+    ],
+    "electronLanguages": [
+      "ru",
+      "en-US"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Пиксельный кот",
+      "runAfterFinish": true
+    }
+  }
+}

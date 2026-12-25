@@ -1,0 +1,530 @@
+/*
+ * Стили консоли агента: состояния ответа, индикатор записи, VU-метры,
+ * ошибки API, пустые состояния. Правила панели — в panel.css, студии — в
+ * studio.css, токены — в tokens.css.
+ *
+ * Все цвета, отступы, радиусы, тени, размеры шрифтов и тайминги берутся
+ * только из tokens.css. Анимируются только transform и opacity.
+ */
+
+/* --- индикатор записи ---------------------------------------------------- */
+
+.rec-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 28px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--rec);
+  border-radius: var(--r-pill);
+  background: var(--bg-1);
+  color: var(--fg-1);
+  font-size: var(--fs-12);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+  box-shadow: var(--sh-2);
+}
+
+.rec-pill[hidden] { display: none; }
+
+.rec-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--rec);
+  animation: rec-pulse 1.2s var(--ease-in-out) infinite;
+}
+
+@keyframes rec-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+.rec-source { color: var(--fg-2); }
+.rec-clock { color: var(--fg-1); font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rec-dot { animation: none; }
+}
+
+/* --- состояние агента ---------------------------------------------------- */
+
+.card-head-group {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.agent-state[data-state='idle'] { color: var(--fg-2); }
+
+.agent-state[data-state='info'] {
+  color: var(--info);
+  border-color: color-mix(in srgb, var(--info) 45%, transparent);
+  background: var(--info-soft);
+}
+
+.agent-state[data-state='accent'] {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--accent-soft);
+}
+
+.agent-state[data-state='err'] {
+  color: var(--err);
+  border-color: var(--err);
+  background: var(--err-soft);
+}
+
+.stop-button {
+  height: 28px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--err);
+  border-radius: var(--r-sm);
+  background: var(--err-soft);
+  color: var(--err);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+
+.stop-button[hidden] { display: none; }
+.stop-button:hover { background: var(--err); color: var(--fg-on-accent); }
+.stop-button:focus-visible { outline: none; box-shadow: var(--ring); }
+
+/* --- ошибка рядом с полем ввода ------------------------------------------ */
+
+.api-error {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--err);
+  border-radius: var(--r-md);
+  background: var(--err-soft);
+  color: var(--err);
+  font-size: var(--fs-12);
+  line-height: var(--lh-ui);
+}
+
+.api-error[hidden] { display: none; }
+
+/* У каждого композера свой баннер: в окне кота виден только его. */
+body:not(.compact) .api-error-pet { display: none; }
+body.compact .api-error-dialog { display: none; }
+
+.api-error-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+
+.api-error-retry {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--err);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--err);
+  font-size: var(--fs-12);
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+
+.api-error-retry:hover { background: var(--err); color: var(--fg-on-accent); }
+.api-error-retry:focus-visible { outline: none; box-shadow: var(--ring); }
+
+/* --- ключ API и статус подключения --------------------------------------- */
+
+.key-field {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.modal .row-item .key-field input[type='password'],
+.modal .row-item .key-field input[type='text'] {
+  padding-right: var(--s-10);
+}
+
+.key-eye {
+  position: absolute;
+  right: var(--s-1);
+  top: 50%;
+  transform: translateY(-50%);
+  height: 24px;
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--fg-3);
+  font-size: var(--fs-11);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+}
+
+.key-eye:hover { color: var(--fg-1); background: var(--bg-3); }
+
+.conn-pill {
+  flex: 0 0 auto;
+  padding: var(--s-1) var(--s-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--bg-1);
+  color: var(--fg-3);
+  font-size: var(--fs-11);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+  transition: color var(--t-base) var(--ease-out), background-color var(--t-base) var(--ease-out);
+}
+
+.conn-pill[data-state='ok'] {
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+  background: var(--ok-soft);
+}
+
+.conn-pill[data-state='err'] {
+  color: var(--err);
+  border-color: var(--err);
+  background: var(--err-soft);
+}
+
+.conn-pill[data-state='nokey'] {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+  background: var(--warn-soft);
+}
+
+/* --- выбор провайдера в настройках API ------------------------------------- */
+
+/* Поля, не поддерживаемые выбранным провайдером: распознавание речи и
+   reasoning effort. Выключенное поле видно сразу, а не по ошибке запроса. */
+.modal .row-item input:disabled,
+.modal .row-item select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.asr-note {
+  margin: 0;
+  padding: var(--s-1) var(--s-2);
+  border: 1px dashed color-mix(in srgb, var(--warn) 55%, transparent);
+  border-radius: var(--r-sm);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: var(--fs-12);
+  line-height: var(--lh-ui);
+}
+
+.asr-note[hidden] { display: none; }
+
+/* Кнопка диктовки у провайдера без распознавания: явно выключена,
+   клик объясняет, что делать, а не падает молча. */
+.icon[data-asr='off'] { color: var(--fg-3); }
+/* Запись закончилась, идёт распознавание: кнопка мигает, но не красная. */
+.icon.busy { color: var(--accent); animation: dictate-busy 0.9s ease-in-out infinite alternate; }
+@keyframes dictate-busy { from { opacity: 1; } to { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .icon.busy { animation: none; } }
+
+/* --- лента сообщений ------------------------------------------------------ */
+
+.agent-messages-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 120px;
+  max-height: 46vh;
+}
+
+/* The feed scrolls inside the card, not the page. */
+.agent-messages-wrap .agent-messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+.new-messages {
+  position: absolute;
+  left: 50%;
+  bottom: var(--s-3);
+  transform: translateX(-50%);
+  height: 28px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--bg-3);
+  color: var(--fg-1);
+  font-size: var(--fs-12);
+  box-shadow: var(--sh-2);
+  cursor: pointer;
+}
+
+.new-messages[hidden] { display: none; }
+.new-messages:hover { background: var(--bg-4); }
+
+/* --- пустые состояния ---------------------------------------------------- */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: var(--s-4);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-md);
+}
+
+.empty-title {
+  margin: 0;
+  color: var(--fg-1);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+}
+
+.empty-text {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: var(--fs-13);
+  line-height: var(--lh-ui);
+}
+
+.empty-action {
+  height: 32px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--fg-on-accent);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+
+.empty-action:hover { background: var(--accent-hover); }
+.empty-action:focus-visible { outline: none; box-shadow: var(--ring); }
+
+.empty-hints { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+.empty-hint {
+  height: 28px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--bg-1);
+  color: var(--fg-2);
+  font-size: var(--fs-12);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+}
+
+.empty-hint:hover { color: var(--accent); border-color: var(--accent); }
+
+/* --- скелетоны списка чатов ---------------------------------------------- */
+
+.skeleton-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-2);
+}
+
+.skeleton-line {
+  position: relative;
+  overflow: hidden;
+  height: 10px;
+  border-radius: var(--r-xs);
+  background: var(--bg-1);
+}
+
+.skeleton-line.wide { width: 70%; }
+
+/* Блик едет по трансформации: так правило анимаций не нарушается. */
+.skeleton-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
+  transform: translateX(-100%);
+  animation: skeleton-shine 1.4s var(--ease-in-out) infinite;
+}
+
+@keyframes skeleton-shine {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-line::after { animation: none; opacity: 0; }
+}
+
+/* --- карточки вызова инструмента ------------------------------------------ */
+
+.agent-tools {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s-2);
+}
+
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  animation: msg-in var(--t-base) var(--ease-out) both;
+}
+
+.tool-card-head { display: flex; align-items: center; gap: var(--s-2); }
+.tool-icon { color: var(--fg-3); }
+.tool-name { color: var(--fg-1); font-family: var(--font-mono); font-size: var(--fs-12); }
+.tool-status { margin-left: auto; color: var(--fg-2); font-size: var(--fs-12); }
+
+.tool-card[data-state='running'] .tool-status { color: var(--info); }
+.tool-card[data-state='ok'] .tool-status { color: var(--ok); }
+.tool-card[data-state='error'] { border-color: var(--err); }
+.tool-card[data-state='error'] .tool-status { color: var(--err); }
+
+.tool-spinner {
+  display: none;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--info);
+  border-top-color: transparent;
+  border-radius: var(--r-pill);
+  animation: tool-spin 900ms linear infinite;
+}
+
+.tool-card[data-state='running'] .tool-spinner { display: inline-block; }
+
+@keyframes tool-spin {
+  to { transform: rotate(360deg); }
+}
+
+.tool-args-summary { color: var(--fg-3); font-size: var(--fs-11); cursor: pointer; }
+
+.tool-args-body {
+  margin: var(--s-1) 0 0;
+  padding: var(--s-2);
+  border-left: 2px solid var(--line-strong);
+  border-radius: var(--r-xs);
+  background: var(--bg-1);
+  color: var(--fg-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  line-height: var(--lh-ui);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* --- рассуждения модели --------------------------------------------------- */
+
+.agent-reasoning {
+  margin: 0 0 var(--s-2);
+  padding-left: var(--s-3);
+  border-left: 2px solid var(--line-strong);
+}
+
+.agent-reasoning-summary { color: var(--fg-2); font-size: var(--fs-12); cursor: pointer; }
+
+.agent-reasoning-body {
+  margin-top: var(--s-1);
+  color: var(--fg-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  line-height: var(--lh-ui);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* --- разметка ответа ------------------------------------------------------ */
+
+.md-p { margin: 0 0 var(--s-2); }
+.md-p:last-child { margin-bottom: 0; }
+
+.md-h {
+  margin: var(--s-3) 0 var(--s-1);
+  color: var(--fg-1);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+}
+
+.md-h1 { font-size: var(--fs-16); }
+.md-h2 { font-size: var(--fs-14); }
+.md-h3, .md-h4 { font-size: var(--fs-13); }
+
+.md-list {
+  margin: 0 0 var(--s-2);
+  padding-left: var(--s-5);
+  font-size: var(--fs-14);
+  line-height: var(--lh-text);
+}
+
+.md-list li { margin: 0; }
+
+.md-code {
+  margin: 0 0 var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg-1);
+  color: var(--fg-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  line-height: var(--lh-ui);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.md-code-lang {
+  display: block;
+  margin-bottom: var(--s-1);
+  color: var(--fg-3);
+  font-size: var(--fs-11);
+}
+
+.md-inline {
+  padding: 0 var(--s-1);
+  border-radius: var(--r-xs);
+  background: var(--bg-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+}
+
+/* --- каретка стрима и уведомления ----------------------------------------- */
+
+.caret { color: var(--accent); animation: caret-blink 1s steps(2, start) infinite; }
+
+@keyframes caret-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret { animation: none; }
+  .tool-spinner { animation: none; }
+}
+
+.agent-msg.role-notice {
+  background: var(--warn-soft);
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+  color: var(--warn);
+}
+
+/* --- кнопка отправки у кота ---------------------------------------------- */
+
+/* Стрелка живёт в разметке: скрипт только меняет состояние кнопки. */
+#send-pet svg {
+  width: 16px;
+  height: 16px;
+}
+
+.send-stop {
+  font-size: var(--fs-13);
+  line-height: 1;
+}

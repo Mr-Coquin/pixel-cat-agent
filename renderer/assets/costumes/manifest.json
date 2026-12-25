@@ -1,0 +1,36 @@
+{
+  "costumes": {
+    "hoodie": {
+      "label": "Худи",
+      "frames": 108
+    },
+    "suit": {
+      "label": "Строгий костюм",
+      "frames": 108
+    },
+    "sport": {
+      "label": "Спортивный",
+      "frames": 108
+    },
+    "tank": {
+      "label": "Белая майка",
+      "frames": 108
+    },
+    "halloween": {
+      "label": "Тыква",
+      "frames": 108
+    },
+    "winter": {
+      "label": "Зима",
+      "frames": 108
+    },
+    "pirate": {
+      "label": "Пират",
+      "frames": 108
+    },
+    "wizard": {
+      "label": "Волшебник",
+      "frames": 108
+    }
+  }
+}

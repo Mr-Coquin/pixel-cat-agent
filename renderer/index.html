@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'" />
+<title>Пиксельный кот — ИИ-агент</title>
+
+  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="panel.css" />
+  <link rel="stylesheet" href="agent-ui.css" />
+  <link rel="stylesheet" href="studio.css" />
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <h1>Пиксельный кот</h1>
+      <p class="sub">Маскот на рабочем столе: перетаскивается, отвечает на команды и работает агентом через API.</p>
+    </div>
+    <div class="head-actions">
+      <button id="sound" class="icon" type="button" aria-label="Звук" title="Звук" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9v6h3l5 4V5L7 9H4z"></path>
+          <path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7"></path>
+          <path class="wave" d="M19 6a8.5 8.5 0 0 1 0 12"></path>
+        </svg>
+      </button>
+      <button id="petsettings" class="icon" type="button" aria-label="Настройки кота" title="Настройки кота: окно, звук, анимация, позы">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+      <button id="apibutton" class="primary" type="button">Настройки API</button>
+      <button id="popout" type="button">Кот на рабочем столе</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <div class="column-left">
+      <main>
+        <section class="stage" id="stage" aria-label="Питомец">
+          <div class="grip" id="grip" aria-hidden="true"></div>
+          <button id="handle" class="handle" type="button" aria-label="Открыть панель агента" title="Открыть панель агента">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <path d="M9 4v16"></path>
+            </svg>
+          </button>
+          <button id="petgear" class="handle petgear" type="button" aria-label="Настройки кота" title="Настройки кота">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+          <button id="petclose" class="handle petclose" type="button" aria-label="Скрыть кота с рабочего стола" title="Скрыть кота с рабочего стола">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18"></path>
+            </svg>
+          </button>
+          <div class="bubble" id="bubble" role="status" hidden></div>
+          <div class="track" id="track">
+            <div class="sprite-stack" id="sprite-stack">
+              <img class="sprite" id="sprite" src="assets/base.png" alt="Пиксельный кот-инженер" width="248" height="248" />
+            </div>
+          </div>
+          <div class="badge" id="badge" data-tone="accent"><span class="dot"></span><span id="badge-text">Отдыхает</span></div>
+        </section>
+
+        <div class="quick" role="group" aria-label="Быстрые команды" hidden>
+          <button type="button" data-quick="coffee">Кофе</button>
+          <button type="button" data-quick="chips">Чипсы</button>
+          <button type="button" data-quick="ramen">Рамен</button>
+          <button type="button" data-quick="phone">Телефон</button>
+          <button type="button" data-quick="wave">Привет</button>
+        </div>
+
+        <div class="poses" id="poses" role="group" aria-label="Позы" hidden>
+          <button type="button" data-pose="idle" aria-pressed="true">Отдых</button>
+          <button type="button" data-pose="work" aria-pressed="false">Работает</button>
+          <button type="button" data-pose="waiting" aria-pressed="false">Ждёт</button>
+          <button type="button" data-pose="review" aria-pressed="false">Проверяет</button>
+          <button type="button" data-pose="failed" aria-pressed="false">Ошибка</button>
+          <button type="button" data-pose="wave" aria-pressed="false">Привет</button>
+          <button type="button" data-pose="jump" aria-pressed="false">Прыжок</button>
+          <button type="button" data-pose="coffee" aria-pressed="false">Кофе</button>
+          <button type="button" data-pose="phone" aria-pressed="false">Телефон</button>
+          <button type="button" data-pose="chips" aria-pressed="false">Чипсы</button>
+          <button type="button" data-pose="ramen" aria-pressed="false">Рамен</button>
+          <button type="button" data-pose="run_right" aria-pressed="false">Бежит →</button>
+          <button type="button" data-pose="run_left" aria-pressed="false">← Бежит</button>
+        </div>
+
+        <div class="row">
+          <span class="status" id="status" role="status">Состояние: отдых</span>
+          <span class="keys">1–9 — позы, 0 — праздник</span>
+        </div>
+
+        <section class="log" id="log" aria-label="Диалоги питомца" hidden></section>
+        <section class="chats" id="chats" aria-label="Чаты питомца" hidden></section>
+      </main>
+
+      <footer class="cmdbar composer composer-pet">
+        <button id="newchat-pet" class="icon" type="button" aria-label="Новый диалог" title="Новый диалог">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+        </button>
+        <button id="attach-pet" class="icon" type="button" aria-label="Прикрепить файл" title="Прикрепить файл">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11.5 12.5 20a5 5 0 0 1-7-7l8-8a3.5 3.5 0 1 1 5 5l-8 8a2 2 0 1 1-3-3l7-7"></path>
+          </svg>
+        </button>
+        <input id="cmd-pet" type="text" placeholder="Спроси кота…" aria-label="Сообщение агенту" autocomplete="off" />
+        <button id="mic-pet" class="icon" type="button" aria-label="Надиктовать" title="Надиктовать — расшифровка речи" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+            <path d="M5 11a7 7 0 0 0 14 0"></path>
+            <path d="M12 18v3"></path>
+          </svg>
+        </button>
+        <button id="send-pet" class="primary" type="button" title="Отправить" aria-label="Отправить">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6"></path>
+          </svg>
+        </button>
+      </footer>
+      <input id="fileinput" type="file" multiple class="visually-hidden" aria-label="Файлы для задачи" title="Файлы для задачи" />
+      <div class="files" id="files" hidden></div>
+      <!-- The mascot's own panels live in the menu; the buttons stay in the DOM
+           so the mascot code keeps working. -->
+      <div class="hidden-controls">
+        <button id="posetoggle" type="button" aria-pressed="false">Позы</button>
+        <button id="logtoggle" type="button" aria-pressed="false">Диалоги</button>
+        <button id="chatstoggle" type="button" aria-pressed="false">Чаты</button>
+      </div>
+    </div>
+
+    <section class="card" id="audio-panel">
+      <div class="card-head">
+        <h2>Звук и транскрипция</h2>
+        <span class="pill" id="audio-state">Выключено</span>
+      </div>
+
+      <div class="record-row">
+        <button id="record-toggle" class="record-btn" type="button" aria-pressed="false" title="Микрофон и системный звук одним файлом">
+          <span class="record-dot"></span>
+          <span class="record-label">Запись</span>
+        </button>
+        <div class="record-meters">
+          <div class="meter-row">
+            <span class="meter-name">Микрофон</span>
+            <span class="meter" aria-hidden="true"><i id="meter-mic"></i></span>
+            <button id="mic-toggle" type="button" aria-pressed="true" title="Микрофон в записи">Вкл</button>
+          </div>
+          <div class="meter-row">
+            <span class="meter-name">Системный звук</span>
+            <span class="meter" aria-hidden="true"><i id="meter-system"></i></span>
+            <button id="system-toggle" type="button" aria-pressed="true" title="Системный звук в записи">Вкл</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="transcripts" id="transcripts" aria-live="polite">
+        <p class="agent-empty">Здесь появятся расшифровки.</p>
+      </div>
+    </section>
+
+    <section class="card" id="agent-panel">
+      <div class="card-head">
+        <h2>Агент</h2>
+        <span class="pill" id="agent-model">API</span>
+      </div>
+      <div class="agent-layout">
+        <aside class="agent-sessions">
+          <div class="agent-sessions-head">
+            <span>Чаты</span>
+            <button id="agent-new" type="button" title="Новый диалог" aria-label="Новый диалог">+</button>
+          </div>
+          <div class="agent-sessions-list" id="agent-sessions"></div>
+        </aside>
+        <div class="agent-messages" id="agent-messages" aria-live="polite">
+          <p class="agent-empty">Спроси кота — он ответит через API и поработает с файлами в рабочей папке.</p>
+        </div>
+      </div>
+      <div class="agent-tools" id="agent-tools" hidden></div>
+
+        <footer class="cmdbar composer composer-dialog">
+          <button id="newchat" class="icon" type="button" aria-label="Новый диалог" title="Новый диалог">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+          </button>
+          <button id="attach" class="icon" type="button" aria-label="Прикрепить файл" title="Прикрепить файл или перетащи его в окно">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 11.5 12.5 20a5 5 0 0 1-7-7l8-8a3.5 3.5 0 1 1 5 5l-8 8a2 2 0 1 1-3-3l7-7"></path>
+            </svg>
+          </button>
+          <input id="cmd" type="text" placeholder="Спроси кота…" aria-label="Сообщение агенту" autocomplete="off" />
+          <button id="mic" class="icon" type="button" aria-label="Надиктовать" title="Надиктовать — расшифровка речи" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+              <path d="M5 11a7 7 0 0 0 14 0"></path>
+              <path d="M12 18v3"></path>
+            </svg>
+          </button>
+          <button id="send" class="primary" type="button" title="Отправить">Отправить</button>
+        </footer>
+
+        <div class="card-foot">
+          <button id="agent-clear" type="button">Очистить</button>
+          <span class="hint" id="agent-hint">Рабочая папка: —</span>
+        </div>
+    </section>
+  </div>
+</div>
+
+<div class="studio" id="studio" hidden aria-label="Студия кота">
+  <div class="studio-head">
+    <div class="studio-title">
+      <h2>Студия кота</h2>
+      <p class="hint">Анимации и костюмы. Превью показывают, как кот двигается; щёлкни по картинке — кот выполнит позу.</p>
+    </div>
+    <nav class="studio-tabs" id="studio-tabs" role="tablist" aria-label="Разделы студии">
+      <button class="studio-tab" type="button" role="tab" data-studio-tab="anim" aria-selected="true">Анимации</button>
+      <button class="studio-tab" type="button" role="tab" data-studio-tab="costume" aria-selected="false">Костюмы</button>
+    </nav>
+    <div class="studio-actions">
+      <button id="studio-more" type="button">Прочие настройки</button>
+      <button id="studio-close" type="button">Закрыть</button>
+    </div>
+  </div>
+
+  <div class="studio-body">
+    <section class="studio-panel" data-studio-panel="anim" role="tabpanel">
+      <div class="studio-grid" id="anim-cards"></div>
+      <div class="studio-block">
+        <h3>Чем кот занимается</h3>
+        <div class="anim-grid" id="activity-grid"></div>
+      </div>
+    </section>
+    <section class="studio-panel" data-studio-panel="costume" role="tabpanel" hidden>
+      <div class="studio-grid" id="costume-cards"></div>
+      <p class="hint studio-note" id="costume-note"></p>
+    </section>
+  </div>
+</div>
+
+<div class="modal-back" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 id="modal-title">Настройки</h2>
+    <p class="hint">Окно, звук, анимация, позы и рабочая папка агента.</p>
+
+    <div class="group-title">Подключение</div>
+    <div class="row-item"><span>Настройки API</span><button id="set-api" type="button">Открыть</button></div>
+
+    <div class="group-title">Окно</div>
+    <div class="row-item"><span>Поверх всех окон</span><button id="set-on-top" type="button">Выкл</button></div>
+    <div class="row-item"><span>Размер кота</span><span class="size-picker" id="set-size-picker" role="group" aria-label="Размер кота"></span></div>
+    <div class="row-item"><span>Кот на рабочем столе</span><button id="set-desktop" type="button">Показать</button></div>
+    <div class="row-item"><span>Вернуть кота в панель</span><button id="set-inline" type="button">Вернуть</button></div>
+    <div class="row-item"><span>Панель агента</span><button id="set-panel" type="button">Открыть</button></div>
+    <div class="row-item"><span>Свернуть окно</span><button id="set-minimize" type="button">Свернуть</button></div>
+    <div class="row-item"><span>Диагностика окна</span><button id="set-wininfo" type="button">Показать</button></div>
+
+    <div class="group-title">Позы</div>
+    <div class="pose-picker" id="set-poses" role="group" aria-label="Позы кота"></div>
+
+    <div class="group-title">Звук</div>
+    <div class="row-item"><span>Звуки кота</span><button id="set-sound" type="button">Вкл</button></div>
+    <div class="row-item"><span>Громкость</span><input id="set-volume" type="range" min="0" max="100" step="5" aria-label="Громкость" /></div>
+    <div class="row-item"><span>Проверить звук</span><button id="set-sound-test" type="button">Мяу</button></div>
+
+    <div class="group-title">Анимация</div>
+    <div class="row-item"><span>Скорость анимации</span><input id="set-speed" type="range" min="50" max="200" step="10" aria-label="Скорость анимации" /><span class="tag" id="set-speed-value">100 %</span></div>
+    <div class="row-item"><span>Реплики кота (облачко)</span><button id="set-bubble" type="button">Вкл</button></div>
+    <div class="row-item"><span>Смотреть за курсором</span><button id="set-gaze" type="button">Вкл</button></div>
+    <div class="row-item"><span>Анимации и костюмы</span><button id="set-studio" type="button">Открыть студию</button></div>
+
+    <div class="group-title">Агент</div>
+    <div class="row-item"><span>Рабочая папка</span><button id="set-workdir" type="button">Выбрать…</button></div>
+    <div class="row-item"><span class="path-hint" id="set-workdir-path">—</span></div>
+
+    <div class="group-title">Задачи</div>
+    <div class="row-item"><span>Новый диалог с агентом</span><button id="set-newchat" type="button">Создать</button></div>
+    <div class="row-item"><span>Список чатов</span><button id="set-chats" type="button">Показать</button></div>
+    <div class="row-item"><span>Журнал диалогов</span><button id="set-log" type="button">Показать</button></div>
+    <div class="row-item"><span>Очистить журнал диалогов</span><button id="set-clear" type="button">Очистить</button></div>
+
+    <div class="foot">
+      <button id="modal-close" type="button">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back" id="api-modal" hidden>
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
+    <h2 id="api-modal-title">Подключение к API</h2>
+    <p class="hint">Ключ хранится в данных приложения и шифруется средствами ОС, когда это доступно.</p>
+
+    <div class="group-title">API</div>
+    <div class="row-item"><span>Ключ API</span><input id="api-key" type="password" placeholder="вставьте ключ API" autocomplete="off" /></div>
+    <div class="row-item"><span>Базовый URL</span><input id="api-base" type="text" placeholder="https://api.example.com/v1" autocomplete="off" /></div>
+    <div class="row-item"><span>Модель</span><input id="api-model" type="text" placeholder="модель провайдера" autocomplete="off" /></div>
+    <div class="row-item"><span>Глубина рассуждений</span>
+      <select id="api-effort">
+        <option value="low">низкая</option>
+        <option value="medium">средняя</option>
+        <option value="high">высокая</option>
+        <option value="xhigh">очень высокая</option>
+        <option value="max">максимальная</option>
+      </select>
+    </div>
+    <div class="row-item"><span>Модель распознавания</span><input id="api-asr" type="text" placeholder="asr-1.0" autocomplete="off" /></div>
+    <div class="row-item"><span>Язык распознавания</span><input id="api-lang" type="text" placeholder="auto" autocomplete="off" /></div>
+    <div class="row-item"><span>Адрес распознавания</span><input id="api-asr-base" type="text" placeholder="пусто — тот же, что у чата" autocomplete="off" /></div>
+    <div class="row-item"><span>Ключ распознавания</span><input id="api-asr-key" type="password" placeholder="пусто — основной ключ" autocomplete="off" /></div>
+
+    <div class="group-title">Агент</div>
+    <div class="row-item"><span>Рабочая папка</span><input id="api-root" type="text" placeholder="C:\Projects" autocomplete="off" /></div>
+    <div class="row-item"><span>Выбрать папку</span><button id="api-root-pick" type="button">Обзор…</button></div>
+    <div class="row-item"><span>Промпт системы</span><textarea id="api-prompt" rows="4" placeholder="Кто такой кот и как он работает"></textarea></div>
+    <div class="row-item"><span>Шагов за ход</span><input id="api-iterations" type="number" min="1" max="30" step="1" /></div>
+
+    <div class="group-title">Транскрипция</div>
+    <div class="row-item"><span>Тишина до разделения фрагмента (мс)</span><input id="api-silence" type="number" min="200" max="5000" step="100" /></div>
+
+    <div class="foot">
+      <span class="hint" id="api-status">Ключ не задан</span>
+      <button id="api-test" type="button">Проверить</button>
+      <button id="api-save" type="button" class="primary">Сохранить</button>
+      <button id="api-close" type="button">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+  <script src="host-shim.js"></script>
+  <script src="audio.js"></script>
+  <script src="agent-ui.js"></script>
+  <script src="studio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

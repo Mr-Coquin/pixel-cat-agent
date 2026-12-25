@@ -1,0 +1,104 @@
+/*
+ * Дизайн-токены приложения. Подключается ПЕРВЫМ: styles.css, panel.css,
+ * studio.css и agent-ui.css обязаны брать цвета, отступы, радиусы и тайминги
+ * отсюда. Свои числа и цвета в других файлах не заводить.
+ */
+
+:root {
+  /* Тёмные полосы прокрутки и системные контролы под тёмную тему */
+  color-scheme: dark;
+
+  /* Отступы, база 4 */
+  --s-0: 2px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+
+  /* Поверхности */
+  --bg-0: #0d0e12; /* фон окна */
+  --bg-1: #14161b; /* панель */
+  --bg-2: #1b1e25; /* карточка, поле ввода */
+  --bg-3: #242832; /* hover */
+  --bg-4: #2d323d; /* active, выбранное */
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.14);
+
+  /* Текст */
+  --fg-1: #e9ebf1; /* основной, ~15:1 на --bg-1 */
+  --fg-2: #a6acb9; /* вторичный, ~7.6:1 */
+  --fg-3: #6f7584; /* подсказки и disabled, не для основного текста */
+  --fg-on-accent: #0d0e12;
+
+  /* Акценты */
+  --accent: #9b8cff; /* агент, фокус, основные действия */
+  --accent-hover: #aea2ff;
+  --accent-press: #8676f5;
+  --accent-soft: rgba(155, 140, 255, 0.14);
+  --warm: #ffb36b; /* кот, студия, праздничные моменты */
+
+  /* Статусы */
+  --ok: #4ade80;
+  --ok-soft: rgba(74, 222, 128, 0.12);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.12);
+  --err: #f87171;
+  --err-soft: rgba(248, 113, 113, 0.12);
+  --info: #60a5fa;
+  --info-soft: rgba(96, 165, 250, 0.12);
+  --rec: #ff4d5e; /* только индикатор записи */
+
+  /* Радиусы */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+
+  /* Тени тёмной темы: блик сверху + мягкая тень */
+  --sh-1: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sh-2: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 16px rgba(0, 0, 0, 0.35);
+  --sh-3: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 16px 40px rgba(0, 0, 0, 0.5);
+  --ring: 0 0 0 2px var(--bg-1), 0 0 0 4px var(--accent);
+
+  /* Типографика */
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-20: 20px;
+  --fs-24: 24px;
+  --fs-mono: 12.5px; /* код, аргументы инструментов, транскрипт с таймкодами */
+  --lh-tight: 1.25;
+  --lh-ui: 1.4;
+  --lh-text: 1.55;
+  --lh-mono: 1.5;
+
+  /* Шахматка под спрайтом в превью: 8 px, белый на 4 % */
+  --checker: color-mix(in srgb, var(--fg-1) 4%, transparent);
+
+  /* Движение */
+  --t-fast: 120ms;
+  --t-base: 180ms;
+  --t-slow: 240ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* только для появления */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-base: 0ms;
+    --t-slow: 0ms;
+  }
+}
