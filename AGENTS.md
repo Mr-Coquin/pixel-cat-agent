@@ -102,8 +102,9 @@ tool_calls, reasoning_content}`, `{role:'tool', tool_call_id, name, content}`.
 
 ## Студия кота
 
-Экран настроек анимаций и костюмов (`renderer/studio.js`, вкладка в шапке
-панели и пункт меню «Студия кота»). Шестерёнка открывает именно студию.
+Экран настроек анимаций и костюмов (`renderer/studio.js`). Шестерёнка в шапке
+открывает «Настройки», а студия открывается оттуда: «Анимации и костюмы» →
+«Открыть студию». Сразу при запуске — `--open=studio`.
 
 Как это устроено:
 
@@ -224,7 +225,8 @@ RGBA: перед проверкой снимок нужно перекодиро
 
 ## PR & commit conventions
 
-- Ветки от `main`, в `main` — только через merge request
+- Владелец репозитория может коммитить прямо в `main`; остальные — ветка от
+  `main` и pull request
 - Сообщения в conventional commits: `feat:`, `fix:`, `docs:`, `refactor:`
 - Перед коммитом — `npm test`, `npm run test:reliability` и
   `node scripts/integration-test.mjs`
