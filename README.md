@@ -24,6 +24,8 @@ MiniMax — `speech_to_text`, OpenAI-совместимый — `/audio/transcri
 
 ![Студия кота: костюмы](docs/studio-costumes.png)
 
+![Кот на рабочем столе](docs/pet-desktop.png)
+
 ## Что умеет
 
 **Агент.** Провайдер выбирается в настройках (пресеты MiniMax / OpenAI / NVIDIA
